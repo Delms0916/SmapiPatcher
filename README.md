@@ -108,31 +108,6 @@ A：补丁已经把它改哑了（SMAPI 不认这个参数），但建议还是�
 
 ---
 
-## 目录结构
-
-```
-GameHub/
-├─ README.md                      ← 本文件
-├─ SmapiPatcher.slnx              VS 解决方案
-├─ dist/
-│  └─ SmapiPatcher.exe            ★成品（单文件、自包含、67 MB，双击即用）
-├─ src/SmapiPatcher/              源码
-│  ├─ Program.cs                    入口（GUI / 命令行双模式）
-│  ├─ MainForm.cs                   窗口界面
-│  ├─ PatchJob.cs                   处理流程编排
-│  ├─ Patcher.cs                    Mono.Cecil 补丁逻辑 + PE 头修改
-│  ├─ RefStore.cs                   内嵌引用程序集的解压
-│  ├─ SmapiPatcher.csproj
-│  └─ refs/                         引用程序集（11 MB，编译时嵌入 exe）
-└─ docs/
-   └─ 技术档案.md                 根因分析、补丁原理、验证数据
-```
-
-整个项目约 **79 MB**，其中 67 MB 是 `dist\SmapiPatcher.exe`，11 MB 是 `src\...\refs\`。
-`bin\`、`obj\` 是构建产物，可以随时删（下次编译会重新生成）。
-
----
-
 ## 重新编译
 
 ```powershell
