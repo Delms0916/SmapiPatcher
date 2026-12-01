@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SmapiPatcher</AssemblyName>
+    <RootNamespace>SmapiPatcher</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AssemblyTitle>SMAPI Patcher</AssemblyTitle>
+    <Product>SMAPI Patcher</Product>
+    <Version>1.0.0</Version>
+    <ApplicationIcon />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+  </ItemGroup>
+
+  <!-- 引用程序集嵌入到 exe 里，首次运行自动解压，保证单文件分发 -->
+  <ItemGroup>
+    <EmbeddedResource Include="refs\*.dll" LogicalName="Refs.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
