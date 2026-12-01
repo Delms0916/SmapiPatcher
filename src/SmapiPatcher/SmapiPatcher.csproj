@@ -19,9 +19,17 @@
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />
   </ItemGroup>
 
-  <!-- 引用程序集嵌入到 exe 里，首次运行自动解压，保证单文件分发 -->
+  <!-- 引用程序集不入库（含游戏与 SMAPI 的 DLL），编译前用 tools\get-refs.ps1 从本地游戏目录生成 -->
   <ItemGroup>
     <EmbeddedResource Include="refs\*.dll" LogicalName="Refs.%(Filename)%(Extension)" />
   </ItemGroup>
+
+  <Target Name="WarnMissingRefs" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <RefAssemblyFiles Include="refs\*.dll" />
+    </ItemGroup>
+    <Warning Condition="'@(RefAssemblyFiles)' == ''"
+             Text="src\SmapiPatcher\refs 为空：编译出的 exe 将无法解析引用程序集。请先运行 tools\get-refs.ps1 -GameDir &quot;&lt;星露谷物语安装目录&gt;&quot;。" />
+  </Target>
 
 </Project>

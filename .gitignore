@@ -7,6 +7,10 @@
 # 发布产物（体积大，走 GitHub Releases 分发，不入库）
 dist/
 
+# 引用程序集：含游戏本体与 SMAPI 的 DLL，版权归原厂/原作者，不入库
+# 本地需要时运行 tools\get-refs.ps1 从自己的游戏目录生成
+src/SmapiPatcher/refs/
+
 # Visual Studio / VS Code / Rider
 .vs/
 .idea/

@@ -25,7 +25,7 @@ Unhandled exception. System.IO.IOException: 无效的句柄
 
 ## 二、如何使用
 
-1. 运行 `dist\SmapiPatcher.exe`
+1. 运行 `dist\SmapiPatcher.exe`（没有的话到 [Releases](../../releases) 下载）
 2. **把游戏文件夹拖进窗口**，或点「选择文件夹…」
    （文件夹里要有 `StardewModdingAPI.dll` 和 `StardewModdingAPI.exe`）
 3. 点「开始处理」
@@ -89,15 +89,40 @@ A：不会。只读写那两个文件，输出到独立的 `patch\` 文件夹。
 
 ## 五、重新编译
 
+> 仓库**不包含**任何游戏或 SMAPI 的 DLL（版权原因）。编译前要先从你自己已安装的游戏目录把引用程序集取过来，否则编出来的 exe 无法解析类型。
+
 ```powershell
+# ① 从本地游戏目录收集 refs（只需做一次；游戏或 SMAPI 升级后重跑一次）
+.\tools\get-refs.ps1 -GameDir "D:\Steam\steamapps\common\Stardew Valley"
+
+# ② 编译
 cd src\SmapiPatcher
 dotnet build -c Release            # 只编译，用于调试
 
-# 生成 dist\SmapiPatcher.exe（单文件、自包含）
+# ③ 生成 dist\SmapiPatcher.exe（单文件、自包含）
 dotnet publish -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o ..\..\dist
 ```
 
-需要 .NET SDK 8 或更高版本。编译完想保持目录干净，删掉 `src\SmapiPatcher\bin` 和 `obj` 即可。
+需要 .NET SDK 8 或更高版本。`refs\` 与 `dist\` 都写在 `.gitignore` 里，不会误提交。
+
+编译完想保持目录干净，删掉 `src\SmapiPatcher\bin` 和 `obj` 即可。
+
+
+
+## 六、许可证
+
+本项目源码采用 [MIT License](LICENSE)。
+
+`tools\get-refs.ps1` 只从**你自己**的安装目录复制文件，仓库本身不附带、也不分发任何游戏或 SMAPI 的二进制文件。
+
+
+
+## 七、免责声明
+
+- 本项目是非官方工具，与 ConcernedApe（《星露谷物语》作者）、SMAPI 作者 Pathoschild、小鸡盖世 GameHub 均无关联。
+- 工具只在本机修改你自己合法持有的文件，不包含、不传播任何游戏资源。
+- 修改后的 SMAPI 文件仍受其原始许可证约束，请遵守对应条款。
+- 使用风险自负，修改前请自行备份原始文件。
 
