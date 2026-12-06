@@ -4,7 +4,7 @@
 
 
 
-## 项目介绍
+## 实现原理
 
 `StardewModdingAPI.exe` 原本是「控制台子系统」程序。盖世模拟器的直达启动模式不给它分配控制台，于是 SMAPI 一启动就崩：
 
@@ -27,7 +27,7 @@ Unhandled exception. System.IO.IOException: 无效的句柄
 
 
 
-### GUI使用
+### GUI
 
 1. 双击运行 `dist\SmapiPatcher.exe`。
 2. 把游戏文件夹拖进窗口，或点击”选择文件夹“，注意路径内必须包含 `StardewModdingAPI.dll` 和 `StardewModdingAPI.exe`文件。
@@ -36,7 +36,7 @@ Unhandled exception. System.IO.IOException: 无效的句柄
 
 
 
-### 命令行使用
+### 命令行
 
 ```powershell
 SmapiPatcher.exe "D:\Steam\steamapps\common\Stardew Valley"
@@ -46,7 +46,7 @@ SmapiPatcher.exe "D:\Steam\steamapps\common\Stardew Valley"
 
 
 
-### 注意事项
+### 注意
 
 1. 把 `patch\` 里的同名文件覆盖回原文件夹。
 2. 覆盖后**务必确认**：盖世游戏 → 游戏详情 → 更多 → PC引擎设置 → 通用 → **启动参数为空**（不能有 `--no-terminal`，否则窗口能开但是一片空白）。
