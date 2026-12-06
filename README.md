@@ -4,42 +4,6 @@
 
 
 
-## 兼容版本
-
-### 本工具已验证的版本
-
-`v1.0.0` 这个 release 编译时内嵌的引用程序集取自下表版本，**已实测可用**：
-
-| 组件 | 版本 |
-|---|---|
-| SMAPI | **4.5.2** |
-| 星露谷物语 | **1.6.15**（build 24354） |
-| .NET 运行时 | 6.0（游戏自带、自包含） |
-
-### 能用在其它的 SMAPI 版本上吗
-
-**大多数情况可以。** 补丁逻辑只依赖三样稳定的东西，与 SMAPI 具体版本无关：
-
-1. `StardewModdingAPI.Program` 类型里的 `Main` 方法（注入 `AllocConsole`）
-2. 6 个会抛 `IOException` 的 `System.Console` 调用（`set_Title` / `set_CursorVisible` / `set_ForegroundColor` / `set_BackgroundColor` / `Clear` / `SetCursorPosition`）
-3. `"--no-terminal"` 这个字符串字面量
-
-所以 SMAPI 3.x / 4.x 基本都能处理，工具会读取出实际版本号显示在日志第一行。
-
-**不保证的情况**：如果某个新版本 SMAPI 新增了别的会抛异常的 `Console` 调用，那部分不会被替换 —— 这时需要更新工具，把新调用加到 `Patcher.cs` 的 `ConsoleTargets` 里。
-
-### 版本不对时的表现
-
-| 现象 | 含义 |
-|---|---|
-| 日志显示 `SMAPI 版本未知` | dll 不是有效的 .NET 程序集 |
-| 报错「找不到 StardewModdingAPI.Program 类型」 | 传入的不是 SMAPI 的 dll |
-| 处理成功但游戏仍崩 | 大概率不是控制台问题，看下面的「特殊情况」 |
-
-> 内嵌的引用程序集只用于 Mono.Cecil 解析类型；解析不到的引用会被替换成同名空程序集，不会导致补丁失败。
-
-
-
 ## 实现原理
 
 `StardewModdingAPI.exe` 原本是「控制台子系统」程序。盖世模拟器的直达启动模式不给它分配控制台，于是 SMAPI 一启动就崩：
@@ -99,25 +63,6 @@ SmapiPatcher.exe "D:\Steam\steamapps\common\Stardew Valley"
 | dll 已经打过补丁 | 提示后**不再重复注入**，直接复制 |
 | exe 已经是 GUI 子系统 | 同上，不重复改 |
 | 改完后自检没通过 | 报错，不产出文件 |
-
-### 补丁打完仍启动失败？
-
-先检查游戏目录里是否**缺了 `StardewModdingAPI.deps.json`**。
-
-它是 .NET 启动器（apphost）用来找运行时的清单文件，缺了之后 SMAPI 连第一行日志都打不出来就退出，
-在模拟器里的表现是启动 20 秒左右后进程消失（退出码 `129` / `145`，日志里 `isBooted` 始终是 `false`）。
-
-对照检查：
-
-```
-游戏目录\
-├─ StardewModdingAPI.exe              ← 要有
-├─ StardewModdingAPI.dll              ← 要有
-├─ StardewModdingAPI.deps.json        ← ★ 最容易缺的就是这个
-└─ StardewModdingAPI.runtimeconfig.json ← 要有
-```
-
-正常完整的 SMAPI 安装包里是带这个文件的。如果确实没有，重新解压一遍 SMAPI 安装包即可。
 
 
 
