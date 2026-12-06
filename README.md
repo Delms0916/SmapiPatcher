@@ -1,12 +1,12 @@
 ﻿# SMAPI 补丁工具
 
-给《星露谷物语》的 SMAPI 打补丁，让它在小鸡盖世 GameHub（PC 引擎 / Wine）里，既能被游戏图标直接拉起，又能弹出控制台窗口显示 mod 加载过程。
+给《星露谷物语》的 模组加载器SMAPI 打补丁，使其在盖世模拟器里，能被游戏图标直接拉起，并弹出控制台窗口显示 mod 加载过程。
 
 
 
-## 一、项目介绍
+## 项目介绍
 
-`StardewModdingAPI.exe` 原本是「控制台子系统」程序。GameHub 的直达启动模式不给它分配控制台，于是 SMAPI 一启动就崩：
+`StardewModdingAPI.exe` 原本是「控制台子系统」程序。盖世模拟器的直达启动模式不给它分配控制台，于是 SMAPI 一启动就崩：
 
 ```
 Unhandled exception. System.IO.IOException: 无效的句柄
@@ -14,51 +14,46 @@ Unhandled exception. System.IO.IOException: 无效的句柄
    at StardewModdingAPI.Program.Main(String[] args)
 ```
 
-这个工具就干两件事，原理细节见 [docs/技术档案.md](docs/技术档案.md)：
+原理详见 [docs/技术档案.md](docs/技术档案.md)，实现方式：
 
-| 文件 | 改动 |
+| 文件 | 修改 |
 |---|---|
 | `StardewModdingAPI.dll` | ① 把 9 处会抛 `IOException` 的 `Console` 调用换成空操作<br>② 在 `Program.Main` 开头注入 `kernel32!AllocConsole()`<br>③ 把 `"--no-terminal"` 字面量改掉，让该参数失效 |
-| `StardewModdingAPI.exe` | PE 头 `Subsystem` 字段 `3`(Console) → `2`(GUI)，**只改 1 个字节** |
+| `StardewModdingAPI.exe` | PE 头 `Subsystem` 字段 `3`(Console) → `2`(GUI)，只改 1 个字节 |
 
 
 
-## 二、如何使用
+## 使用方法
 
-1. 运行 `dist\SmapiPatcher.exe`（没有的话到 [Releases](../../releases) 下载）
-2. **把游戏文件夹拖进窗口**，或点「选择文件夹…」
-   （文件夹里要有 `StardewModdingAPI.dll` 和 `StardewModdingAPI.exe`）
-3. 点「开始处理」
-4. 打开 `patch\` 文件夹，把里面两个同名文件**覆盖回**刚才那个文件夹
 
-> `patch\` 固定在 **exe 所在目录**下，不管你在哪台机器、哪个路径运行都一样。
 
-### 输出
+### GUI使用
 
-```
-patch\
-├─ StardewModdingAPI.dll   改好的，直接覆盖
-└─ StardewModdingAPI.exe   改好的，直接覆盖
-```
+1. 双击运行 `dist\SmapiPatcher.exe`。
+2. 把游戏文件夹拖进窗口，或点击”选择文件夹“，注意路径内必须包含 `StardewModdingAPI.dll` 和 `StardewModdingAPI.exe`文件。
+3. 点击”开始处理“。
+4. 点击”打开补丁“，复制里面文件并覆盖原始文件。
 
-**只有这两个文件**，没有备份、没有日志、没有校验文件 —— 直接用真实文件名输出，复制过去同名覆盖就行。想留个原始版本的话，覆盖前自己把原文件另存一份。
 
-### 命令行
+
+### 命令行使用
 
 ```powershell
 SmapiPatcher.exe "D:\Steam\steamapps\common\Stardew Valley"
 ```
 
-退出码 `0` 成功 / `1` 失败。完整日志另存到 `%LOCALAPPDATA%\SmapiPatcher\last-run.log`（不写进 `patch\`，保持输出目录干净）。
-
-### 放回游戏目录
-
-1. 把 `patch\` 里的 **`StardewModdingAPI.dll`** 和 **`StardewModdingAPI.exe`** 同名覆盖回原文件夹。
-2. 覆盖后**务必确认**：GameHub → 游戏详情 → 更多 → PC引擎设置 → 通用 → **启动参数为空**（不能有 `--no-terminal`，否则窗口能开但是一片空白）。
+退出码 `0` 成功 / `1` 失败，完整日志另存到 `%LOCALAPPDATA%\SmapiPatcher\last-run.log`。
 
 
 
-## 三、特殊情况
+### 注意事项
+
+1. 把 `patch\` 里的同名文件覆盖回原文件夹。
+2. 覆盖后**务必确认**：盖世游戏 → 游戏详情 → 更多 → PC引擎设置 → 通用 → **启动参数为空**（不能有 `--no-terminal`，否则窗口能开但是一片空白）。
+
+
+
+## 特殊情况
 
 | 情况 | 表现 |
 |---|---|
@@ -71,58 +66,53 @@ SmapiPatcher.exe "D:\Steam\steamapps\common\Stardew Valley"
 
 
 
-## 四、常见问题
+## 常见问题
 
 **Q：为什么 exe 有 67 MB？**
-A：它是自包含单文件，把 .NET 运行时和补丁所需的引用程序集都打包进去了，**目标机器不需要装 .NET**。第一次运行会在 `%LOCALAPPDATA%\SmapiPatcher\` 解压出引用程序集，之后直接复用。
+A：它是自包含单文件，把 .NET 运行时和补丁所需的引用程序集都打包进去了，目标机器不需要装 .NET（第一次运行会在 `%LOCALAPPDATA%\SmapiPatcher\` 解压出引用程序集，之后直接复用）。
 
 **Q：SMAPI 升级后怎么办？**
-A：重新跑一次就行。升级会覆盖那两个文件，补丁丢失 —— 把新文件所在的文件夹再拖进来处理一遍。
+A：升级会覆盖那两个文件，补丁丢失 —— 把新文件所在的文件夹再拖进来处理一遍。
 
 **Q：游戏本体升级了要重打吗？**
 A：一般不用，游戏本体升级不动 SMAPI 文件。
 
 **Q：会不会动我的存档 / mod？**
-A：不会。只读写那两个文件，输出到独立的 `patch\` 文件夹。
+A：只读那两个文件，并输出到独立的 `patch\` 文件夹。
 
 
 
-## 五、重新编译
+## 重新编译
 
-> 仓库**不包含**任何游戏或 SMAPI 的 DLL（版权原因）。编译前要先从你自己已安装的游戏目录把引用程序集取过来，否则编出来的 exe 无法解析类型。
+> 版权原因，仓库不包含任何游戏或 SMAPI 的 DLL。编译前需从你自己已安装的游戏目录把引用程序集取过来，否则编出来的 exe 无法解析类型。
 
 ```powershell
-# ① 从本地游戏目录收集 refs（只需做一次；游戏或 SMAPI 升级后重跑一次）
+# 1、从本地游戏目录收集 refs（只需做一次；游戏或 SMAPI 升级后重跑一次）
 .\tools\get-refs.ps1 -GameDir "D:\Steam\steamapps\common\Stardew Valley"
 
-# ② 编译
+# 2、编译
 cd src\SmapiPatcher
-dotnet build -c Release            # 只编译，用于调试
+dotnet build -c Release     # 只编译，用于调试
 
-# ③ 生成 dist\SmapiPatcher.exe（单文件、自包含）
+# 3、生成 dist\SmapiPatcher.exe（单文件、自包含）
 dotnet publish -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
   -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o ..\..\dist
 ```
 
-需要 .NET SDK 8 或更高版本。`refs\` 与 `dist\` 都写在 `.gitignore` 里，不会误提交。
-
-编译完想保持目录干净，删掉 `src\SmapiPatcher\bin` 和 `obj` 即可。
+需要 .NET SDK 8 或更高版本，编译完想保持目录干净，删掉 `src\SmapiPatcher\bin` 和 `obj` 即可。
 
 
 
-## 六、许可证
+## 许可证
 
-本项目源码采用 [MIT License](LICENSE)。
-
-`tools\get-refs.ps1` 只从**你自己**的安装目录复制文件，仓库本身不附带、也不分发任何游戏或 SMAPI 的二进制文件。
+本项目源码采用 [MIT License](LICENSE)
 
 
 
-## 七、免责声明
+## 免责声明
 
 - 本项目是非官方工具，与 ConcernedApe（《星露谷物语》作者）、SMAPI 作者 Pathoschild、小鸡盖世 GameHub 均无关联。
 - 工具只在本机修改你自己合法持有的文件，不包含、不传播任何游戏资源。
 - 修改后的 SMAPI 文件仍受其原始许可证约束，请遵守对应条款。
 - 使用风险自负，修改前请自行备份原始文件。
-
